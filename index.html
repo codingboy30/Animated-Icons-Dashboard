@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>curved Sidebar | copyright by @ilmah</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --body-bg: #e2e8f0;     
+            --sidebar-bg: #0f172a;  
+            --text-dim: #94a3b8;     
+            --text-active: #0f172a; 
+            --collapsed-w: 80px;
+            --expanded-w: 260px;
+            --item-h: 60px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background-color: var(--body-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .sidebar {
+            margin-top: 75px;
+            position: fixed;
+            height: 58vh;
+            width: var(--collapsed-w);
+            background: var(--sidebar-bg);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+            padding-left: 15px;
+            z-index: 100;
+        }
+        .sidebar:hover {
+            width: var(--expanded-w);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            position: relative;
+            width: 100%;
+        }
+        #indicator {
+            position: absolute;
+            left: 0;
+            top: 0; 
+            width: 100%;
+            height: var(--item-h);
+            background: var(--body-bg);
+            border-radius: 30px 0 0 30px;
+            transition: top 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1); 
+            z-index: 1;
+        }
+        #indicator::before, #indicator::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            width: 25px;
+            height: 25px;
+            background: transparent;
+        }
+        #indicator::before {
+            top: -23.5px;
+            border-radius: 0 0 23.5px 0;
+            box-shadow: 5px 5px 0 5px var(--body-bg);
+        }
+        #indicator::after {
+            bottom: -23.5px;
+            border-radius: 0 23.5px 0 0;
+             box-shadow: 5px -5px 0 5px var(--body-bg);
+        }
+        .menu-item {
+            position: relative;
+            height: var(--item-h);
+            display: flex;
+            align-items: center;
+            color: var(--text-dim);
+            cursor: pointer;
+            z-index: 2; 
+            transition: color 0.3s ease;
+        }
+        .icon-box {
+            min-width: var(--collapsed-w);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .menu-item span {
+            font-size: 1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateX(-15px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .sidebar:hover .menu-item span {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .menu-item.highlighted {
+            color: var(--text-active);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <ul class="sidebar-menu" id="menu-list">
+            <div id="indicator"></div>
+            <li class="menu-item active">
+                <div class="icon-box"><i data-lucide="layout-grid"></i></div>
+                <span>Dashboard</span>
+            </li>
+            <li class="menu-item">
+                <div class="icon-box"><i data-lucide="folder-kanban"></i></div>
+                <span>Projects</span>
+            </li>
+            <li class="menu-item">
+                <div class="icon-box"><i data-lucide="message-square"></i></div>
+                <span>Messages</span>
+            </li>
+            <li class="menu-item">
+                <div class="icon-box"><i data-lucide="bar-chart-3"></i></div>
+                <span>Analytics</span>
+            </li>
+            <li class="menu-item">
+                <div class="icon-box"><i data-lucide="settings"></i></div>
+                <span>Settings</span>
+            </li>
+        </ul>
+    </nav>
+
+    <script>
+        lucide.createIcons();
+
+        const menuItems = document.querySelectorAll('.menu-item');
+        const indicator = document.getElementById('indicator');
+        const activeItem = document.querySelector('.menu-item.active');
+
+        function moveIndicator(el) {
+            indicator.style.top = el.offsetTop + "px";
+            
+            menuItems.forEach(item => item.classList.remove('highlighted'));
+            el.classList.add('highlighted');
+        }
+
+        moveIndicator(activeItem);
+        menuItems.forEach((item) => {
+            item.addEventListener('mouseenter', () => moveIndicator(item));
+
+            item.addEventListener('click', () => {
+                menuItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+        document.getElementById('menu-list').addEventListener('mouseleave', () => {
+            const currentActive = document.querySelector('.menu-item.active');
+            moveIndicator(currentActive);
+        });
+
+    </script>
+</body>
+</html>
